@@ -74,7 +74,7 @@ jobs:
         run: |
           sf code-analyzer run \
             --workspace . \
-            --target "${{ vars.RELEASE_PIPELINE_SOURCEPATH }}" \
+            --target "${{ vars.RELEASE_PIPELINE_SOURCEPATH2 }}" \
             --rule-selector "pmd:(ApexUnitTestClassShouldHaveAsserts,OperationWithLimitsInLoop,ApexSOQLInjection)" \
             --severity-threshold 2 \
             --view detail \
@@ -85,7 +85,7 @@ jobs:
         run: |
           sf code-analyzer run \
             --workspace . \
-            --target "${{ vars.RELEASE_PIPELINE_SOURCEPATH }}" \
+            --target "${{ vars.RELEASE_PIPELINE_SOURCEPATH2 }}" \
             --rule-selector "pmd:(ForLoopsMustUseBraces,IfElseStmtsMustUseBraces,IfStmtsMustUseBraces,WhileLoopsMustUseBraces)" \
             --view detail \
             --output-file smoke-test-results/braces.html
@@ -95,7 +95,7 @@ jobs:
         run: |
           sf code-analyzer run \
             --workspace . \
-            --target "${{ vars.RELEASE_PIPELINE_SOURCEPATH }}" \
+            --target "${{ vars.RELEASE_PIPELINE_SOURCEPATH2 }}" \
             --rule-selector "pmd:(AvoidDeeplyNestedIfStmts,ExcessiveClassLength,ExcessiveParameterList,ExcessivePublicCount,NcssConstructorCount,NcssMethodCount,NcssTypeCount,StdCyclomaticComplexity,TooManyFields)" \
             --view detail \
             --output-file smoke-test-results/complexity.html
@@ -105,7 +105,7 @@ jobs:
         run: |
           sf code-analyzer run \
             --workspace . \
-            --target "${{ vars.RELEASE_PIPELINE_SOURCEPATH }}" \
+            --target "${{ vars.RELEASE_PIPELINE_SOURCEPATH2 }}" \
             --rule-selector "pmd:(EmptyCatchBlock,EmptyIfStmt,EmptyStatementBlock,EmptyTryOrFinallyBlock,EmptyWhileStmt)" \
             --view detail \
             --output-file smoke-test-results/empty-code.html
@@ -115,7 +115,7 @@ jobs:
         run: |
           sf code-analyzer run \
             --workspace . \
-            --target "${{ vars.RELEASE_PIPELINE_SOURCEPATH }}" \
+            --target "${{ vars.RELEASE_PIPELINE_SOURCEPATH2 }}" \
             --rule-selector "pmd:CyclomaticComplexity" \
             --view detail \
             --output-file smoke-test-results/metrics.html
@@ -125,7 +125,7 @@ jobs:
         run: |
           sf code-analyzer run \
             --workspace . \
-            --target "${{ vars.RELEASE_PIPELINE_SOURCEPATH }}" \
+            --target "${{ vars.RELEASE_PIPELINE_SOURCEPATH2 }}" \
             --rule-selector "pmd:(ApexBadCrypto,ApexCRUDViolation,ApexDangerousMethods,ApexInsecureEndpoint,ApexOpenRedirect,ApexSharingViolations,ApexSuggestUsingNamedCred,ApexXSSFromEscapeFalse,ApexXSSFromURLParam)" \
             --view detail \
             --output-file smoke-test-results/security.html
@@ -135,7 +135,7 @@ jobs:
         run: |
           sf code-analyzer run \
             --workspace . \
-            --target "${{ vars.RELEASE_PIPELINE_SOURCEPATH }}" \
+            --target "${{ vars.RELEASE_PIPELINE_SOURCEPATH2 }}" \
             --rule-selector "pmd:(ClassNamingConventions,MethodNamingConventions,AvoidDirectAccessTriggerMap,AvoidHardcodingId,MethodWithSameNameAsEnclosingClass,AvoidGlobalModifier,AvoidLogicInTrigger)" \
             --view detail \
             --output-file smoke-test-results/style.html
