@@ -37,6 +37,14 @@ jobs:
         with:
           # Full history is required so sfdx-git-delta can diff against the PR base commit.
           fetch-depth: 0
+
+      - name: Debug Source Paths
+        run: |
+          pwd
+          echo "SOURCE_PATHS=$SOURCE_PATHS"
+          ls -la
+          ls -la bcgov-source/
+
     #  ✅ Set correct Node.js version (required by scanner)
       - name: Setup Node.js
         uses: actions/setup-node@v7
