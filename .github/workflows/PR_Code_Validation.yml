@@ -23,6 +23,10 @@ jobs:
     permissions:
       contents: read
     runs-on: ubuntu-latest
+
+    env:
+      SOURCE_PATHS: ${{ vars.RELEASE_PIPELINE_SOURCEPATH2 }}
+
     strategy:
       # By default, if any job in a matrix fails, all other jobs are immediately cancelled. This makes the jobs run to completion instead.
       fail-fast: false
@@ -57,6 +61,7 @@ jobs:
 
       # Validate configuration and rule availability
       - name: Validate Analyzer Configuration
+        shell: bash
         run: |
           sf code-analyzer config
           sf code-analyzer rules \
@@ -68,12 +73,25 @@ jobs:
         run: |
           sf code-analyzer config
 
+      #Validate source directories
+      - name: Verify Salesforce Source Paths
+        shell: bash
+        run: |
+          for SOURCE_PATH in $SOURCE_PATHS; do
+            echo "Checking: $SOURCE_PATH"
+            if [ ! -d "$SOURCE_PATH" ]; then
+              echo "ERROR: Directory not found: $SOURCE_PATH"
+              exit 1
+            fi
+          done
+
       # === Static Code Analysis ===
       # APEX UNIT TEST VALIDATIONS
       - name: Run static apexunit validations
         shell: bash
         run: |
           for SOURCE_PATH in $SOURCE_PATHS; do
+            echo "Analyzing ApexUnit: $SOURCE_PATH"
             sf code-analyzer run \
               --workspace . \
               --target "${{ vars.RELEASE_PIPELINE_SOURCEPATH2 }}" \
