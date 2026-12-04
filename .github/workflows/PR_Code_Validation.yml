@@ -72,6 +72,7 @@ jobs:
       # APEX UNIT TEST VALIDATIONS
       - name: Run static apexunit validations
         run: |
+          for SOURCE_PATH in $SOURCE_PATHS; do
           sf code-analyzer run \
             --workspace . \
             --target "${{ vars.RELEASE_PIPELINE_SOURCEPATH2 }}" \
