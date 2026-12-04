@@ -23,6 +23,8 @@ jobs:
     permissions:
       contents: read
     runs-on: ubuntu-latest
+    env:
+      SOURCE_PATHS: ${{ vars.RELEASE_PIPELINE_SOURCEPATH2 }}
     strategy:
       # By default, if any job in a matrix fails, all other jobs are immediately cancelled. This makes the jobs run to completion instead.
       fail-fast: false
@@ -71,15 +73,16 @@ jobs:
       # === Static Code Analysis ===
       # APEX UNIT TEST VALIDATIONS
       - name: Run static apexunit validations
+        shell: bash
         run: |
           for SOURCE_PATH in $SOURCE_PATHS; do
-          sf code-analyzer run \
-            --workspace . \
-            --target "${{ vars.RELEASE_PIPELINE_SOURCEPATH2 }}" \
-            --rule-selector "pmd:(ApexUnitTestClassShouldHaveAsserts,OperationWithLimitsInLoop,ApexSOQLInjection)" \
-            --severity-threshold 2 \
-            --view detail \
-            --output-file smoke-test-results/apexunit.html
+            sf code-analyzer run \
+              --workspace . \
+              --target "${{ vars.RELEASE_PIPELINE_SOURCEPATH2 }}" \
+              --rule-selector "pmd:(ApexUnitTestClassShouldHaveAsserts,OperationWithLimitsInLoop,ApexSOQLInjection)" \
+              --severity-threshold 2 \
+              --view detail \
+              --output-file smoke-test-results/apexunit.html
 
       # BRACES VALIDATIONS
       - name: Run static braces validations
