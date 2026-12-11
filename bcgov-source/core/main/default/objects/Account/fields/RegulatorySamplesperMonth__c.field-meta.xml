@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>RegulatorySamplesperMonth__c</fullName>
+    <description>Routine bacteriological samples required per month under the Drinking Water Protection Regulation (B.C. Reg. 200/2003), Schedule B, calculated from PopulationServedper24hrs__c. Under 5,000: 4. 5,000 to 90,000: 1 per 1,000 of population. Over 90,000: 90 plus 1 per 10,000 of population in excess of 90,000. Partial thousands and ten-thousands are rounded down. Blank when population is blank or zero, or the Account is not a Drinking Water System.</description>
+    <externalId>false</externalId>
+    <formula>IF(
+    OR(
+        RecordType.DeveloperName &lt;&gt; &apos;DrinkingWaterSystem&apos;,
+        ISBLANK(PopulationServedper24hrs__c),
+        PopulationServedper24hrs__c &lt;= 0
+    ),
+    NULL,
+    IF(PopulationServedper24hrs__c &lt; 5000, 4,
+        IF(PopulationServedper24hrs__c &lt;= 90000,
+            FLOOR(PopulationServedper24hrs__c / 1000),
+            90 + FLOOR((PopulationServedper24hrs__c - 90000) / 10000)))
+)</formula>
+    <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
+    <inlineHelpText>Bacteriological sample frequency calculated based on the population served, using the Drinking Water Protection Regulation, Schedule B.</inlineHelpText>
+    <label>Regulatory Samples per Month</label>
+    <precision>18</precision>
+    <required>false</required>
+    <scale>0</scale>
+    <trackHistory>false</trackHistory>
+    <type>Number</type>
+    <unique>false</unique>
+</CustomField>
