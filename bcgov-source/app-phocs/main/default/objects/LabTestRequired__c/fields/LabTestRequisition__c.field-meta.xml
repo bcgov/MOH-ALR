@@ -3,6 +3,26 @@
     <fullName>LabTestRequisition__c</fullName>
     <deleteConstraint>SetNull</deleteConstraint>
     <label>Lab Test Requisition</label>
+    <lookupFilter>
+        <active>true</active>
+        <booleanFilter>1 AND (2 OR 3)</booleanFilter>
+        <filterItems>
+            <field>$Source.RecordTypeId</field>
+            <operation>equals</operation>
+            <value>PHOCS Water Lab Test Required</value>
+        </filterItems>
+        <filterItems>
+            <field>LabTestRequisition__c.RecordTypeId</field>
+            <operation>equals</operation>
+            <value>PHOCS Non-Bacteriological Water Lab Test Requisition</value>
+        </filterItems>
+        <filterItems>
+            <field>LabTestRequisition__c.RecordTypeId</field>
+            <operation>equals</operation>
+            <value>PHOCS Water Lab Test Requisition</value>
+        </filterItems>
+        <isOptional>true</isOptional>
+    </lookupFilter>
     <referenceTo>LabTestRequisition__c</referenceTo>
     <relationshipLabel>Lab Tests Required</relationshipLabel>
     <relationshipName>LabTestsRequired</relationshipName>
