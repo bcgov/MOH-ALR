@@ -5,7 +5,7 @@
     <label>Facility Name</label>
     <lookupFilter>
         <active>true</active>
-        <booleanFilter>((1 AND (5 OR 6)) OR (2 AND 5 AND 8) OR (3 AND 5 AND 7) OR (4 AND 5 AND 7)) OR (9 AND 10)</booleanFilter>
+        <booleanFilter>((1 AND (5 OR 6)) OR (2 AND 5 AND 8) OR (3 AND 5 AND 7) OR (4 AND 5 AND 7)) OR (9 AND 10) OR (3 AND (5 OR 6))</booleanFilter>
         <filterItems>
             <field>$Source.RecordTypeId</field>
             <operation>equals</operation>
@@ -19,7 +19,7 @@
         <filterItems>
             <field>$Source.RecordTypeId</field>
             <operation>equals</operation>
-            <value>PHOCS Lead Water Test Requisition</value>
+            <value>PHOCS Non-Bacteriological Water Lab Test Requisition</value>
         </filterItems>
         <filterItems>
             <field>$Source.RecordTypeId</field>
@@ -37,9 +37,9 @@
             <value>DrinkingWaterSourceIntake,DrinkingWaterSystem</value>
         </filterItems>
         <filterItems>
-            <field>Account.Type</field>
+            <field>Account.RecordType.DeveloperName</field>
             <operation>equals</operation>
-            <value>Child Care</value>
+            <value>Facility</value>
         </filterItems>
         <filterItems>
             <field>Account.Type</field>

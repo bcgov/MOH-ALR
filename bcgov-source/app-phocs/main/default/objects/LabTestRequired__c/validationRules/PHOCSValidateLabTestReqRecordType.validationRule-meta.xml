@@ -8,7 +8,13 @@
     OR(
         AND(
             $RecordType.DeveloperName = &quot;PHOCSWaterLabTestRequired&quot;,
-            LabTestRequisition__r.RecordType.DeveloperName &lt;&gt; &quot;PHOCSWaterLabTestRequisition&quot;
+            NOT(
+                OR(
+                    LabTestRequisition__r.RecordType.DeveloperName = &quot;PHOCSWaterLabTestRequisition&quot;,
+                    LabTestRequisition__r.RecordType.DeveloperName = &quot;PHOCSRadonTestRequisition&quot;,
+                    LabTestRequisition__r.RecordType.DeveloperName = &quot;PHOCSLeadWaterTestRequisition&quot;
+                )
+            )
         ),
         AND(
             $RecordType.DeveloperName = &quot;PHOCSRadonAirQualityTestRequired&quot;,
