@@ -6,6 +6,7 @@
                 02 Jul -  PHOCS-4682        -  Accenture   -  Update the Lab Requisition Number.
                 28 Aug -  Barcode Generation - Accenture   - Validate asynchronous barcode generation.
                 15 Sep -  EHIS-5712         -  Deepak      -  added coverage for updateDairyRequisitionFlag on insert and update
+                15 Dec -  EHIS-6224         -  Deepak      -  added coverage for associateBacteriologicalTests
 ***********************************************************************************************/
 @isTest
 public class LabTestRequisitionTriggerHandlerTest {
@@ -432,5 +433,131 @@ public class LabTestRequisitionTriggerHandlerTest {
         LabTestRequisition__c requisition = [SELECT Comments__c, HealthAuthority__c FROM LabTestRequisition__c WHERE Id = :orphan.Id];
         Assert.areEqual('Changed by administrator', requisition.Comments__c, 'Users without the permission are not restricted');
         Assert.isNull(requisition.HealthAuthority__c, 'Health Authority stays blank while no Facility is assigned');
+    }
+
+    private static final String DWS_WITH_TESTS = 'Test DWS With Bacteriological Tests';
+
+/**
+* @author: Deepak
+* @date: 15 Dec 2026
+* @description: EHIS-6224 - creates a Drinking Water System with the two default tests as PHOCS Bacteriological Parameters.
+* @Modification Log: [Date] - [Change Reference] - [Changed By] - [Description]
+*/
+    private static Account createDwsWithBacteriologicalTests() {
+        Account dws = new Account(Name = DWS_WITH_TESTS, RecordTypeId = Schema.SObjectType.Account.getRecordTypeInfosByDeveloperName().get('DrinkingWaterSystem').getRecordTypeId(), HealthAuthority__c = 'Fraser Health - FH');
+        insert dws;
+
+        Id masterRecordTypeId = Schema.SObjectType.LabTestMasterList__c.getRecordTypeInfosByDeveloperName().get('PHOCSLabTestMasterList').getRecordTypeId();
+        List<LabTestMasterList__c> masters = new List<LabTestMasterList__c>{ new LabTestMasterList__c(Name = 'Escherichia Coli', RecordTypeId = masterRecordTypeId), new LabTestMasterList__c(Name = 'Total Coliform', RecordTypeId = masterRecordTypeId) };
+        insert masters;
+
+        Id facilityTestRecordTypeId = Schema.SObjectType.Lab_Test_Requested__c.getRecordTypeInfosByDeveloperName().get('PHOCSBacteriologicalParameters').getRecordTypeId();
+        List<Lab_Test_Requested__c> facilityTests = new List<Lab_Test_Requested__c>();
+        for (LabTestMasterList__c master : masters) {
+            facilityTests.add(new Lab_Test_Requested__c(RecordTypeId = facilityTestRecordTypeId, Account__c = dws.Id, Lab_Test_Master_List__c = master.Id));
+        }
+        insert facilityTests;
+        return dws;
+    }
+
+/**
+* @author: Deepak
+* @date: 15 Dec 2026
+* @description: EHIS-6224 AC7 - a new Water requisition gets a PHOCS Bacteriological Test Requested record for each
+*               of its Facility's PHOCS Bacteriological Parameters, linked to the requisition, with the same Test.
+* @Modification Log: [Date] - [Change Reference] - [Changed By] - [Description]
+*/
+    @isTest
+    public static void associateBacteriologicalTests_CopiesFacilityTests_Test() {
+        Account dws = createDwsWithBacteriologicalTests();
+        Id waterRecordTypeId = Schema.SObjectType.LabTestRequisition__c.getRecordTypeInfosByDeveloperName().get('PHOCSWaterLabTestRequisition').getRecordTypeId();
+        Id requisitionTestRecordTypeId = Schema.SObjectType.Lab_Test_Requested__c.getRecordTypeInfosByDeveloperName().get('PHOCSBacteriologicalTestRequested').getRecordTypeId();
+        LabTestRequisition__c requisition = new LabTestRequisition__c(FacilityName__c = dws.Id, RecordTypeId = waterRecordTypeId);
+
+        Test.startTest();
+        insert requisition;
+        Test.stopTest();
+
+        Set<Id> facilityTestIds = new Set<Id>();
+        for (Lab_Test_Requested__c facilityTest : [SELECT Lab_Test_Master_List__c FROM Lab_Test_Requested__c WHERE Account__c = :dws.Id AND Lab_Test_Requisition__c = null]) {
+            facilityTestIds.add(facilityTest.Lab_Test_Master_List__c);
+        }
+        List<Lab_Test_Requested__c> requisitionTests = [SELECT RecordTypeId, Lab_Test_Master_List__c, Account__c, HealthAuthority__c FROM Lab_Test_Requested__c WHERE Lab_Test_Requisition__c = :requisition.Id];
+
+        Assert.areEqual(2, requisitionTests.size(), 'Both facility tests should be copied to the requisition.');
+        for (Lab_Test_Requested__c requisitionTest : requisitionTests) {
+            Assert.areEqual(requisitionTestRecordTypeId, requisitionTest.RecordTypeId, 'Copies should use PHOCS Bacteriological Test Requested.');
+            Assert.isTrue(facilityTestIds.contains(requisitionTest.Lab_Test_Master_List__c), 'Copies should reference the facility\'s tests.');
+            Assert.isNull(requisitionTest.Account__c, 'Copies should be linked to the requisition, not the facility.');
+            Assert.areEqual('Fraser Health - FH', requisitionTest.HealthAuthority__c, 'Health Authority should come from the requisition facility.');
+        }
+        Assert.areEqual(2, [SELECT COUNT() FROM Lab_Test_Requested__c WHERE Account__c = :dws.Id], 'Facility tests should be unchanged.');
+    }
+
+/**
+* @author: Deepak
+* @date: 15 Dec 2026
+* @description: EHIS-6224 AC7 - several Water requisitions in one insert each get their own copies.
+* @Modification Log: [Date] - [Change Reference] - [Changed By] - [Description]
+*/
+    @isTest
+    public static void associateBacteriologicalTests_MultipleRequisitions_Test() {
+        Account dws = createDwsWithBacteriologicalTests();
+        Id waterRecordTypeId = Schema.SObjectType.LabTestRequisition__c.getRecordTypeInfosByDeveloperName().get('PHOCSWaterLabTestRequisition').getRecordTypeId();
+        List<LabTestRequisition__c> requisitions = new List<LabTestRequisition__c>();
+        for (Integer i = 0; i < 3; i++) {
+            requisitions.add(new LabTestRequisition__c(FacilityName__c = dws.Id, RecordTypeId = waterRecordTypeId));
+        }
+
+        Test.startTest();
+        insert requisitions;
+        Test.stopTest();
+
+        for (AggregateResult result : [SELECT Lab_Test_Requisition__c, COUNT(Id) total FROM Lab_Test_Requested__c WHERE Lab_Test_Requisition__c IN :requisitions GROUP BY Lab_Test_Requisition__c]) {
+            Assert.areEqual(2, (Integer) result.get('total'), 'Each requisition should get two tests.');
+        }
+        Assert.areEqual(6, [SELECT COUNT() FROM Lab_Test_Requested__c WHERE Lab_Test_Requisition__c IN :requisitions], 'Three requisitions x two tests.');
+    }
+
+/**
+* @author: Deepak
+* @date: 15 Dec 2026
+* @description: EHIS-6224 AC7 - no copies for a Water requisition whose Facility has no Bacteriological Parameters,
+*               or for a requisition of another record type.
+* @Modification Log: [Date] - [Change Reference] - [Changed By] - [Description]
+*/
+    @isTest
+    public static void associateBacteriologicalTests_NoCopiesWhenNotApplicable_Test() {
+        Account dws = createDwsWithBacteriologicalTests();
+        Account facilityWithoutTests = [SELECT Id FROM Account WHERE Name = 'Test Facility' LIMIT 1];
+        Map<String, Schema.RecordTypeInfo> requisitionRecordTypes = Schema.SObjectType.LabTestRequisition__c.getRecordTypeInfosByDeveloperName();
+        LabTestRequisition__c waterWithoutTests = new LabTestRequisition__c(FacilityName__c = facilityWithoutTests.Id, RecordTypeId = requisitionRecordTypes.get('PHOCSWaterLabTestRequisition').getRecordTypeId());
+        LabTestRequisition__c otherRecordType = new LabTestRequisition__c(FacilityName__c = dws.Id, RecordTypeId = requisitionRecordTypes.get('PHOCSDairyProductTestRequisition').getRecordTypeId());
+
+        Test.startTest();
+        insert new List<LabTestRequisition__c>{ waterWithoutTests, otherRecordType };
+        Test.stopTest();
+
+        Assert.areEqual(0, [SELECT COUNT() FROM Lab_Test_Requested__c WHERE Lab_Test_Requisition__c IN (:waterWithoutTests.Id, :otherRecordType.Id)], 'No tests should be copied.');
+    }
+
+/**
+* @author: Deepak
+* @date: 15 Dec 2026
+* @description: EHIS-6224 - covers the catch block of associateBacteriologicalTests.
+* @Modification Log: [Date] - [Change Reference] - [Changed By] - [Description]
+*/
+    @isTest
+    public static void associateBacteriologicalTests_NegativeCatchBlock_Test() {
+        LabTestRequisitionTriggerHandler.throwExceptionForTest = true;
+
+        Test.startTest();
+        try {
+            LabTestRequisitionTriggerHandler.associateBacteriologicalTests(new List<LabTestRequisition__c>());
+            Assert.fail('Exception expected from associateBacteriologicalTests');
+        } catch (Exception ex) {
+            Assert.areEqual('Test Exception', ex.getMessage());
+        }
+        Test.stopTest();
     }
 }
