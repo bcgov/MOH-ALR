@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>PHOCSValidateSiteNumbers</fullName>
+    <active>true</active>
+    <errorConditionFormula>AND(
+    NOT(ISNEW()),
+    OR(
+        AND(
+            ISCHANGED(PHOCSSiteNumber__c),
+            NOT(ISBLANK(PRIORVALUE(PHOCSSiteNumber__c)))
+        ),
+        AND(
+            ISCHANGED(SiteNumber__c),
+            NOT(ISBLANK(PRIORVALUE(SiteNumber__c)))
+        )
+    )
+)</errorConditionFormula>
+    <errorMessage>Site Number cannot be updated.</errorMessage>
+</ValidationRule>
