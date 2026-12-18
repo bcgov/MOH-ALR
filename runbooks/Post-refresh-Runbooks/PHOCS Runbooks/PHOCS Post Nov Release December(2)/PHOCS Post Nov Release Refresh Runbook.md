@@ -330,7 +330,7 @@ Run Command : [Replace Username]
             EHIS-5792 | VERIFY phocsportal member profile "Customer Community Operator" : OK
             EHIS-5792 | VERIFY phocsportal member profile "System Administrator" : OK
 
-- MISSING Assignments → perform the manual step(s) below / re-run the script
+- In case of script failure→ perform the manual step(s) below / re-run the script
 
     - VERIFY PSG on Guest user
         - Query: " SELECT Id, Name from User where Name ='phocsservices Site Guest User' "
