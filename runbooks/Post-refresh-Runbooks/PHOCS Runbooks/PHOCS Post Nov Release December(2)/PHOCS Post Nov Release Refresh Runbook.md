@@ -305,10 +305,10 @@ Navigation: Setup-> apex class → Schedule apex
 
 ### 5. [ ] EHIS-4781 [User email config in Sites]
 
-[ ] Go to Quick find → Sites → click on phocsservices workspaces→ Go to “administration” → go to preferences-->add 
+[ ] Go to Quick find → Sites → click on phocsservices workspaces→ Go to “administration” → go to Emails -> add  
          " Gandloju.vishwantha@gov.bc.ca ”
 
-[ ] Go to Quick find → Sites → click on Phocsportal workspaces → Go to “administration” → go to preferences-->add 
+[ ] Go to Quick find → Sites → click on Phocsportal workspaces → Go to “administration” → go to Emails ->add 
          " Gandloju.vishwantha@gov.bc.ca ”
 
 ### 6. [ ] EHIS-5792 [Assign 'PHOCS Services Guest User PSG' to 'Guest user' and add profiles in sites]
