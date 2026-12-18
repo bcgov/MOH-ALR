@@ -1,5 +1,12 @@
 # PHOCS Post Refresh Runbook – Dec2
 
+**VS Code folding shortcuts**
+
+- Fold all                    :  Ctrl+K then Ctrl+0
+- Unfold all                  :  Ctrl+K then Ctrl+J
+- Show sections only (##)     :  Ctrl+K then Ctrl+2
+- Show all steps (###)        :  Ctrl+K then Ctrl+3
+
 ## 1. PHOCS pre-requisites:
 
 Total execution time ~ > [ ] ~10m 
