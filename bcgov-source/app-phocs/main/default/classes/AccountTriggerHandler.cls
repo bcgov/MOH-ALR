@@ -33,7 +33,8 @@ public class AccountTriggerHandler {
         if (acct.RecordTypeName__c != 'DrinkingWaterSourceIntake' &&
             acct.RecordTypeName__c != 'DrinkingWaterSystem' &&
             acct.RecordTypeName__c != 'Facility' && 
-           	acct.RecordTypeName__c != 'PHOCSDairyFacility') {
+           	acct.RecordTypeName__c != 'PHOCSDairyFacility' &&
+            acct.RecordTypeName__c != 'PHOCSGeneral') {
             continue;
         }
 
