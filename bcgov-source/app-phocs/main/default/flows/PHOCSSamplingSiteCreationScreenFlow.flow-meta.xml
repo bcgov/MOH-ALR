@@ -15,7 +15,7 @@
             </value>
         </assignmentItems>
         <connector>
-            <targetReference>CreateSamplingSite</targetReference>
+            <targetReference>get_Related_Account</targetReference>
         </connector>
     </assignments>
     <assignments>
@@ -52,7 +52,7 @@
             </value>
         </assignmentItems>
         <connector>
-            <targetReference>get_Related_Account</targetReference>
+            <targetReference>Get_PHOCS_Location_RT</targetReference>
         </connector>
     </assignments>
     <customProperties>
@@ -62,6 +62,14 @@
         </value>
     </customProperties>
     <description>Adding Fields as part of EHIS-5759</description>
+    <dynamicChoiceSets>
+        <name>DrinkingwaterComponeTSet</name>
+        <collectionReference>Get_Asset_records</collectionReference>
+        <dataType>String</dataType>
+        <displayField>Name</displayField>
+        <object>Asset</object>
+        <valueField>Id</valueField>
+    </dynamicChoiceSets>
     <dynamicChoiceSets>
         <name>SampleAnalysisType</name>
         <dataType>Multipicklist</dataType>
@@ -121,6 +129,11 @@
   FIND(&quot; You can look up ExceptionCode&quot;, {!$Flow.FaultMessage}) -
     FIND(&quot;This error occurred when the flow tried to create records: &quot;, {!$Flow.FaultMessage}) - LEN(&quot;This error occurred when the flow tried to create records: &quot;)
 )</expression>
+    </formulas>
+    <formulas>
+        <name>ISAccountRTDWS</name>
+        <dataType>Boolean</dataType>
+        <expression>{!get_Related_Account.RecordType.DeveloperName} == &apos;DrinkingWaterSystem&apos;</expression>
     </formulas>
     <formulas>
         <name>LocationLatitude</name>
@@ -226,18 +239,6 @@
             <targetReference>SamplingSiteRecordError</targetReference>
         </faultConnector>
         <inputAssignments>
-            <field>AutomatedMonitoringParameters__c</field>
-            <value>
-                <elementReference>newSamplingSiteDetails.AutomatedMonitoringParameters__c</elementReference>
-            </value>
-        </inputAssignments>
-        <inputAssignments>
-            <field>AutomatedMonitoring__c</field>
-            <value>
-                <elementReference>newSamplingSiteDetails.AutomatedMonitoring__c</elementReference>
-            </value>
-        </inputAssignments>
-        <inputAssignments>
             <field>DedicatedSamplingStation__c</field>
             <value>
                 <elementReference>newSamplingSiteDetails.DedicatedSamplingStation__c</elementReference>
@@ -247,6 +248,12 @@
             <field>Description</field>
             <value>
                 <elementReference>newSamplingSiteDetails.Description</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>DrinkingWaterComponent__c</field>
+            <value>
+                <elementReference>DrinkingWaterComponentRecord.selectedChoiceValues</elementReference>
             </value>
         </inputAssignments>
         <inputAssignments>
@@ -274,27 +281,9 @@
             </value>
         </inputAssignments>
         <inputAssignments>
-            <field>NumberOfSamples__c</field>
-            <value>
-                <elementReference>NumberofSamples</elementReference>
-            </value>
-        </inputAssignments>
-        <inputAssignments>
-            <field>OtherSamplingFrequency__c</field>
-            <value>
-                <elementReference>OtherSamplingFrequency</elementReference>
-            </value>
-        </inputAssignments>
-        <inputAssignments>
             <field>ParentAccount__c</field>
             <value>
                 <elementReference>recordId</elementReference>
-            </value>
-        </inputAssignments>
-        <inputAssignments>
-            <field>ProvinciallyFundedSampling__c</field>
-            <value>
-                <elementReference>newSamplingSiteDetails.ProvinciallyFundedSampling__c</elementReference>
             </value>
         </inputAssignments>
         <inputAssignments>
@@ -304,33 +293,9 @@
             </value>
         </inputAssignments>
         <inputAssignments>
-            <field>SampleAnalysisType__c</field>
-            <value>
-                <elementReference>Sample_Analysis_Type</elementReference>
-            </value>
-        </inputAssignments>
-        <inputAssignments>
-            <field>SamplingFrequency__c</field>
-            <value>
-                <elementReference>Sampling_Frequency</elementReference>
-            </value>
-        </inputAssignments>
-        <inputAssignments>
-            <field>SamplingMonths__c</field>
-            <value>
-                <elementReference>Sampling_Months</elementReference>
-            </value>
-        </inputAssignments>
-        <inputAssignments>
             <field>SamplingReason__c</field>
             <value>
                 <elementReference>Sampling_Reason</elementReference>
-            </value>
-        </inputAssignments>
-        <inputAssignments>
-            <field>SiteNumber__c</field>
-            <value>
-                <elementReference>Site_Number</elementReference>
             </value>
         </inputAssignments>
         <inputAssignments>
@@ -354,6 +319,27 @@
         <object>Location</object>
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordCreates>
+    <recordLookups>
+        <name>Get_Asset_records</name>
+        <label>Get Asset records</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>CreateSamplingSite</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>AccountId</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>get_Related_Account.Id</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>false</getFirstRecordOnly>
+        <object>Asset</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
     <recordLookups>
         <name>Get_PHOCS_Location_RT</name>
         <label>Get PHOCS Location RT</label>
@@ -389,7 +375,7 @@
         <locationY>0</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
-            <targetReference>Get_PHOCS_Location_RT</targetReference>
+            <targetReference>Get_Asset_records</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
         <filters>
@@ -454,6 +440,26 @@
                     <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
                     <isRequired>false</isRequired>
                     <objectFieldReference>newSamplingSiteDetails.Name</objectFieldReference>
+                    <styleProperties>
+                        <verticalAlignment>
+                            <stringValue>top</stringValue>
+                        </verticalAlignment>
+                        <width>
+                            <stringValue>12</stringValue>
+                        </width>
+                    </styleProperties>
+                </fields>
+                <fields>
+                    <name>Site_Status</name>
+                    <choiceReferences>SiteStatus</choiceReferences>
+                    <dataType>String</dataType>
+                    <defaultValue>
+                        <stringValue>Active</stringValue>
+                    </defaultValue>
+                    <fieldText>Site Status</fieldText>
+                    <fieldType>DropdownBox</fieldType>
+                    <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
+                    <isRequired>true</isRequired>
                     <styleProperties>
                         <verticalAlignment>
                             <stringValue>top</stringValue>
@@ -534,39 +540,6 @@
                 <name>SiteInformationSection_Column2</name>
                 <fieldType>Region</fieldType>
                 <fields>
-                    <name>Site_Number</name>
-                    <dataType>String</dataType>
-                    <fieldText>Site Number</fieldText>
-                    <fieldType>InputField</fieldType>
-                    <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
-                    <isRequired>true</isRequired>
-                    <styleProperties>
-                        <verticalAlignment>
-                            <stringValue>top</stringValue>
-                        </verticalAlignment>
-                        <width>
-                            <stringValue>12</stringValue>
-                        </width>
-                    </styleProperties>
-                </fields>
-                <fields>
-                    <name>Site_Status</name>
-                    <choiceReferences>SiteStatus</choiceReferences>
-                    <dataType>String</dataType>
-                    <fieldText>Site Status</fieldText>
-                    <fieldType>DropdownBox</fieldType>
-                    <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
-                    <isRequired>true</isRequired>
-                    <styleProperties>
-                        <verticalAlignment>
-                            <stringValue>top</stringValue>
-                        </verticalAlignment>
-                        <width>
-                            <stringValue>12</stringValue>
-                        </width>
-                    </styleProperties>
-                </fields>
-                <fields>
                     <name>Site_Treatment</name>
                     <choiceReferences>SiteTreatment</choiceReferences>
                     <dataType>String</dataType>
@@ -590,67 +563,7 @@
                     <fieldText>Sampling Reason</fieldText>
                     <fieldType>DropdownBox</fieldType>
                     <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
-                    <isRequired>false</isRequired>
-                    <styleProperties>
-                        <verticalAlignment>
-                            <stringValue>top</stringValue>
-                        </verticalAlignment>
-                        <width>
-                            <stringValue>12</stringValue>
-                        </width>
-                    </styleProperties>
-                </fields>
-                <inputParameters>
-                    <name>width</name>
-                    <value>
-                        <stringValue>6</stringValue>
-                    </value>
-                </inputParameters>
-                <isRequired>false</isRequired>
-            </fields>
-            <isRequired>false</isRequired>
-            <regionContainerType>SectionWithHeader</regionContainerType>
-            <styleProperties>
-                <verticalAlignment>
-                    <stringValue>top</stringValue>
-                </verticalAlignment>
-                <width>
-                    <stringValue>12</stringValue>
-                </width>
-            </styleProperties>
-        </fields>
-        <fields>
-            <name>Sample_Analysis_Type</name>
-            <choiceReferences>SampleAnalysisType</choiceReferences>
-            <dataType>String</dataType>
-            <fieldText>Sample Analysis Type</fieldText>
-            <fieldType>MultiSelectPicklist</fieldType>
-            <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
-            <isRequired>false</isRequired>
-            <styleProperties>
-                <verticalAlignment>
-                    <stringValue>top</stringValue>
-                </verticalAlignment>
-                <width>
-                    <stringValue>12</stringValue>
-                </width>
-            </styleProperties>
-        </fields>
-        <fields>
-            <name>Sampling_Details</name>
-            <fieldText>Sampling Details</fieldText>
-            <fieldType>RegionContainer</fieldType>
-            <fields>
-                <name>Sampling_Details_Column1</name>
-                <fieldType>Region</fieldType>
-                <fields>
-                    <name>Sampling_Frequency</name>
-                    <choiceReferences>SamplingFrequency</choiceReferences>
-                    <dataType>String</dataType>
-                    <fieldText>Sampling Frequency</fieldText>
-                    <fieldType>DropdownBox</fieldType>
-                    <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
-                    <isRequired>false</isRequired>
+                    <isRequired>true</isRequired>
                     <styleProperties>
                         <verticalAlignment>
                             <stringValue>top</stringValue>
@@ -661,12 +574,20 @@
                     </styleProperties>
                 </fields>
                 <fields>
-                    <name>OtherSamplingFrequency</name>
-                    <dataType>String</dataType>
-                    <fieldText>Other Sampling Frequency</fieldText>
-                    <fieldType>InputField</fieldType>
+                    <name>DrinkingWaterComponentRecord</name>
+                    <choiceReferences>DrinkingwaterComponeTSet</choiceReferences>
+                    <extensionName>flowruntime:choiceLookup</extensionName>
+                    <fieldText>Drinking Water Component</fieldText>
+                    <fieldType>ComponentChoice</fieldType>
+                    <inputParameters>
+                        <name>placeholder</name>
+                        <value>
+                            <stringValue>Search Assets...</stringValue>
+                        </value>
+                    </inputParameters>
                     <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
-                    <isRequired>false</isRequired>
+                    <isRequired>true</isRequired>
+                    <storeOutputAutomatically>true</storeOutputAutomatically>
                     <styleProperties>
                         <verticalAlignment>
                             <stringValue>top</stringValue>
@@ -678,22 +599,19 @@
                     <visibilityRule>
                         <conditionLogic>and</conditionLogic>
                         <conditions>
-                            <leftValueReference>Sampling_Frequency</leftValueReference>
+                            <leftValueReference>ISAccountRTDWS</leftValueReference>
                             <operator>EqualTo</operator>
                             <rightValue>
-                                <stringValue>Other</stringValue>
+                                <booleanValue>true</booleanValue>
                             </rightValue>
                         </conditions>
                     </visibilityRule>
                 </fields>
                 <fields>
-                    <name>Sampling_Months</name>
-                    <choiceReferences>SamplingMonths</choiceReferences>
-                    <dataType>String</dataType>
-                    <fieldText>Sampling Months</fieldText>
-                    <fieldType>MultiSelectPicklist</fieldType>
+                    <fieldType>ObjectProvided</fieldType>
                     <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
                     <isRequired>false</isRequired>
+                    <objectFieldReference>newSamplingSiteDetails.DedicatedSamplingStation__c</objectFieldReference>
                     <styleProperties>
                         <verticalAlignment>
                             <stringValue>top</stringValue>
@@ -703,25 +621,11 @@
                         </width>
                     </styleProperties>
                 </fields>
-                <inputParameters>
-                    <name>width</name>
-                    <value>
-                        <stringValue>6</stringValue>
-                    </value>
-                </inputParameters>
-                <isRequired>false</isRequired>
-            </fields>
-            <fields>
-                <name>Sampling_Details_Column2</name>
-                <fieldType>Region</fieldType>
                 <fields>
-                    <name>NumberofSamples</name>
-                    <dataType>Number</dataType>
-                    <fieldText>Number of Samples</fieldText>
-                    <fieldType>InputField</fieldType>
+                    <fieldType>ObjectProvided</fieldType>
                     <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
                     <isRequired>false</isRequired>
-                    <scale>0</scale>
+                    <objectFieldReference>newSamplingSiteDetails.ParentAccount__c</objectFieldReference>
                     <styleProperties>
                         <verticalAlignment>
                             <stringValue>top</stringValue>
@@ -730,6 +634,13 @@
                             <stringValue>12</stringValue>
                         </width>
                     </styleProperties>
+                    <visibilityRule>
+                        <conditionLogic>and</conditionLogic>
+                        <conditions>
+                            <leftValueReference>newSamplingSiteDetails.ParentAccount__c</leftValueReference>
+                            <operator>EqualTo</operator>
+                        </conditions>
+                    </visibilityRule>
                 </fields>
                 <inputParameters>
                     <name>width</name>
@@ -774,84 +685,7 @@
                 <inputParameters>
                     <name>width</name>
                     <value>
-                        <stringValue>6</stringValue>
-                    </value>
-                </inputParameters>
-                <isRequired>false</isRequired>
-            </fields>
-            <fields>
-                <name>SamplingInformationSection_Column2</name>
-                <fieldType>Region</fieldType>
-                <fields>
-                    <fieldType>ObjectProvided</fieldType>
-                    <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
-                    <isRequired>false</isRequired>
-                    <objectFieldReference>newSamplingSiteDetails.AutomatedMonitoring__c</objectFieldReference>
-                    <styleProperties>
-                        <verticalAlignment>
-                            <stringValue>top</stringValue>
-                        </verticalAlignment>
-                        <width>
-                            <stringValue>12</stringValue>
-                        </width>
-                    </styleProperties>
-                </fields>
-                <fields>
-                    <fieldType>ObjectProvided</fieldType>
-                    <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
-                    <isRequired>false</isRequired>
-                    <objectFieldReference>newSamplingSiteDetails.AutomatedMonitoringParameters__c</objectFieldReference>
-                    <styleProperties>
-                        <verticalAlignment>
-                            <stringValue>top</stringValue>
-                        </verticalAlignment>
-                        <width>
-                            <stringValue>12</stringValue>
-                        </width>
-                    </styleProperties>
-                    <visibilityRule>
-                        <conditionLogic>and</conditionLogic>
-                        <conditions>
-                            <leftValueReference>newSamplingSiteDetails.AutomatedMonitoring__c</leftValueReference>
-                            <operator>EqualTo</operator>
-                            <rightValue>
-                                <booleanValue>true</booleanValue>
-                            </rightValue>
-                        </conditions>
-                    </visibilityRule>
-                </fields>
-                <fields>
-                    <fieldType>ObjectProvided</fieldType>
-                    <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
-                    <isRequired>false</isRequired>
-                    <objectFieldReference>newSamplingSiteDetails.ProvinciallyFundedSampling__c</objectFieldReference>
-                    <styleProperties>
-                        <verticalAlignment>
-                            <stringValue>bottom</stringValue>
-                        </verticalAlignment>
-                        <width>
-                            <stringValue>12</stringValue>
-                        </width>
-                    </styleProperties>
-                </fields>
-                <fields>
-                    <fieldType>ObjectProvided</fieldType>
-                    <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
-                    <isRequired>false</isRequired>
-                    <objectFieldReference>newSamplingSiteDetails.DedicatedSamplingStation__c</objectFieldReference>
-                    <styleProperties>
-                        <verticalAlignment>
-                            <stringValue>top</stringValue>
-                        </verticalAlignment>
-                        <width>
-                            <stringValue>12</stringValue>
-                        </width>
-                    </styleProperties>
-                </fields>
-                <inputParameters>
-                    <name>width</name>
-                    <value>
-                        <stringValue>6</stringValue>
+                        <stringValue>12</stringValue>
                     </value>
                 </inputParameters>
                 <isRequired>false</isRequired>
