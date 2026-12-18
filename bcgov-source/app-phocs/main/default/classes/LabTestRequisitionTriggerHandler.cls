@@ -6,6 +6,7 @@
                 02 Jul -  PHOCS-4682        -  Accenture   -  Update the Lab Requisition Number.
                 15 Sep -  EHIS-5712         -  Deepak      -  added updateDairyRequisitionFlag, setting IsDairy__c from the related Account's RecordType for the dairy-related LabTestRequisition__c record types.
                 28 Sep -  Orphan Lab Requisitions - Accenture - Restrict orphan field edits, stamp Health Authority/queue on Facility assignment, cascade Facility to Lab Test Required.
+                15 Dec -  EHIS-6224         -  Deepak      -  added associateBacteriologicalTests, copying the facility's PHOCS Bacteriological Parameters to new Water requisitions.
 ***********************************************************************************************/
 public with sharing class LabTestRequisitionTriggerHandler {
     private static final String CLASS_NAME = 'LabTestRequisitionTriggerHandler';
@@ -19,6 +20,8 @@ public with sharing class LabTestRequisitionTriggerHandler {
         'PHOCSRadonTestRequisition',
         'PHOCSWaterLabTestRequisition'
     };
+    private static final String LAB_TEST_REQUESTED_FACILITY_RECORD_TYPE = 'PHOCSBacteriologicalParameters';
+    private static final String LAB_TEST_REQUESTED_REQUISITION_RECORD_TYPE = 'PHOCSBacteriologicalTestRequested';
     private static final String MANAGE_ORPHAN_LAB_REQUISITIONS_PERMISSION = 'PHOCSManageOrphanLabRequisitions';
     @TestVisible
     private static final String ORPHAN_FIELD_EDIT_ERROR = 'Only Facility Name, Drinking Water Component Name, Sampling Site, Sampler Name, Specimen Source or EHO Name can be updated on an orphan Lab Test Requisition.';
@@ -318,6 +321,71 @@ public with sharing class LabTestRequisitionTriggerHandler {
             }
         } catch (Exception ex) {
             LogService.logAndPublish(CLASS_NAME, 'cascadeFacilityToLabTestsRequired', JSON.serialize(newRequisitions), ex);
+            throw ex;
+        }
+    }
+
+/**
+* @author: Deepak
+* @date: 15 Dec 2026
+* @description: EHIS-6224 AC7 - When a PHOCS Water Lab Test Requisition is created (by the generation batch or by a user)
+*               with a Facility, copy the Facility's PHOCS Bacteriological Parameters Lab Test Requested records to the
+*               requisition as new PHOCS Bacteriological Test Requested records (same Test, Lab Test Requisition lookup
+*               set). The facility records are not changed. HealthAuthority__c on the new records is set by
+*               LabTestRequestedTrigger from the requisition's Facility.
+* @Modification Log: [Date] - [Change Reference] - [Changed By] - [Description]
+*/
+    public static void associateBacteriologicalTests(List<LabTestRequisition__c> newRequisitions) {
+        try {
+            if (Test.isRunningTest() && throwExceptionForTest) {
+                throw new IllegalArgumentException('Test Exception');
+            }
+            Id waterRecordTypeId = getWaterRecordTypeId();
+            List<LabTestRequisition__c> waterRequisitions = new List<LabTestRequisition__c>();
+            Set<Id> facilityIds = new Set<Id>();
+
+            for (LabTestRequisition__c newRequisition : newRequisitions) {
+                if (newRequisition.RecordTypeId == waterRecordTypeId && newRequisition.FacilityName__c != null) {
+                    waterRequisitions.add(newRequisition);
+                    facilityIds.add(newRequisition.FacilityName__c);
+                }
+            }
+
+            if (waterRequisitions.isEmpty()) {
+                return;
+            }
+
+            Map<String, Schema.RecordTypeInfo> labTestRequestedRecordTypes = Schema.SObjectType.Lab_Test_Requested__c.getRecordTypeInfosByDeveloperName();
+            Id facilityTestRecordTypeId = labTestRequestedRecordTypes.get(LAB_TEST_REQUESTED_FACILITY_RECORD_TYPE).getRecordTypeId();
+            Id requisitionTestRecordTypeId = labTestRequestedRecordTypes.get(LAB_TEST_REQUESTED_REQUISITION_RECORD_TYPE).getRecordTypeId();
+
+            Map<Id, List<Id>> testIdsByFacility = new Map<Id, List<Id>>();
+            for (Lab_Test_Requested__c facilityTest : [SELECT Account__c, Lab_Test_Master_List__c FROM Lab_Test_Requested__c WHERE RecordTypeId = :facilityTestRecordTypeId AND Account__c IN :facilityIds AND Lab_Test_Master_List__c != null]) {
+                if (!testIdsByFacility.containsKey(facilityTest.Account__c)) {
+                    testIdsByFacility.put(facilityTest.Account__c, new List<Id>());
+                }
+                testIdsByFacility.get(facilityTest.Account__c).add(facilityTest.Lab_Test_Master_List__c);
+            }
+
+            if (testIdsByFacility.isEmpty()) {
+                return;
+            }
+
+            List<Lab_Test_Requested__c> requisitionTestsToInsert = new List<Lab_Test_Requested__c>();
+            for (LabTestRequisition__c requisition : waterRequisitions) {
+                if (!testIdsByFacility.containsKey(requisition.FacilityName__c)) {
+                    continue;
+                }
+                for (Id testId : testIdsByFacility.get(requisition.FacilityName__c)) {
+                    requisitionTestsToInsert.add(new Lab_Test_Requested__c(RecordTypeId = requisitionTestRecordTypeId, Lab_Test_Requisition__c = requisition.Id, Lab_Test_Master_List__c = testId));
+                }
+            }
+
+            if (!requisitionTestsToInsert.isEmpty()) {
+                Database.insert(requisitionTestsToInsert, true);
+            }
+        } catch (Exception ex) {
+            LogService.logAndPublish(CLASS_NAME, 'associateBacteriologicalTests', JSON.serialize(newRequisitions), ex);
             throw ex;
         }
     }
