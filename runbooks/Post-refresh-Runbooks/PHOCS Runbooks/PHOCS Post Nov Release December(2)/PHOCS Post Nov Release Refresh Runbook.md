@@ -230,6 +230,8 @@ Search for Business Rules Engine from App launcher.
 
 [ ] Deploy " src-env-specific\authproviders "
 
+### 10. [ ] Move back ALR Action Plan Templates
+
 ***Note: Move back ALR actionplantemplate back to respective folder after deployment " bcgov-source/app-alr/main/default/actionPlanTemplates " ***
 
 ## 4. post deployment:
@@ -266,7 +268,7 @@ Search for Business Rules Engine from App launcher.
 
 ### 2. [ ] Delete below flows (no references) - Manual deletion
 
-Setup -> Flows –> Click edit and open below flows –> **Delete** 
+Setup -> Flows –> Click edit and open below flows –> **Deactivate** (if active) –> **Delete** 
  
  “ Populate Regulatory Code Violation RecordType ” 
  “ Phocs Update Regulatory Code Violation Flow ”
@@ -274,10 +276,14 @@ Setup -> Flows –> Click edit and open below flows –> **Delete**
 ### 3. [ ] EHIS-4061 [Schedule a job]
 
 - Navigate to Setup → Search for scheduled Jobs -> click on New → Enter details in screenshot mentioned in jira 
-        ***Note: Start Date should be the day job configured.***
 
-- Job Name   : OWL Retention Expiry Daily 
-- Apex Class : PHOCSExpireOWLRetentionScheduler
+- Job Name              : OWL Retention Expiry Daily 
+- Apex Class            : PHOCSExpireOWLRetentionScheduler
+- Schedule Using        : Schedule Builder
+- Frequnency            : Weekly [Select all days]
+- Start                 : Date the job is configured
+- End                   : 2099-12-31
+- Preferred start time  : 1:00Am
 
 ### 4. [ ] EHIS-5935 [Scheduler Class Congiguration]
 
@@ -292,32 +298,56 @@ Navigation: Setup-> apex class → Schedule apex
 
 ### 5. [ ] EHIS-4781 [User email config in Sites]
 
-[ ] Go to Quick find → Sites → click on phocsservices → Go to “administration” → go to preferences-->add 
+[ ] Go to Quick find → Sites → click on phocsservices workspaces→ Go to “administration” → go to preferences-->add 
          " Gandloju.vishwantha@gov.bc.ca ”
 
-[ ] Go to Quick find → Sites → click on Phocsportal → Go to “administration” → go to preferences-->add 
+[ ] Go to Quick find → Sites → click on Phocsportal workspaces → Go to “administration” → go to preferences-->add 
          " Gandloju.vishwantha@gov.bc.ca ”
 
-### 6. [ ] EHIS-5792 [Assign PSG to Guest user and add profiles in sites]
+### 6. [ ] EHIS-5792 [Assign 'PHOCS Services Guest User PSG' to 'Guest user' and add profiles in sites]
 
-- Query: " SELECT Id, Name from User where Name ='phocsservices Site Guest User' "
-        → Open user in new tab 
-            → Go to “Permission Set Group“
-                → Click Edit → Add “ PHOCS Services Guest User PSG ” 
-                    **Save** 
+Run Command : [Replace Username]
 
-- All sites –> phocsservices –> open workspaces –> click on Adminstration – Click Members 
-                –> select profiles:  " System Administrator "  
-                    **save**
+    verify & confirm PSG status is 'UPDATED' by running below query:
 
-- All sites –> phocsportal –> open workspaces –> click on Administration –> Click Members 
-                –> select profiles: " Customer community operator " , " System Administrator " 
-                    **save**
+    " sf data query --query "SELECT DeveloperName, Status FROM PermissionSetGroup WHERE DeveloperName = 'PHOCSServicesGuestUserPSG'" --target-org gandloju.vishwantha@devops.com "
 
-### 7. [ ] EHIS-4351 - Sites will not be published until GoLive
+    Assign PSG and verify Site members by running below query:
 
-- Setup -> All sites → phocsservices → Publish  
-- Setup -> All sites → Phocsportal Site → Publish 
+    " sf apex run --file "scripts/apex/EHIS-5792-AssignGuestUserPSG.apex" --target-org gandloju.vishwantha@devops.com | Select-String "USER_DEBUG" "
+
+    Expected output:
+            EHIS-5792 | PSG assigned to phocsservices Site Guest User.
+            EHIS-5792 | VERIFY PSG on Guest user : OK
+            EHIS-5792 | VERIFY phocsservices member profile "System Administrator" : OK
+            EHIS-5792 | VERIFY phocsportal member profile "Customer Community Operator" : OK
+            EHIS-5792 | VERIFY phocsportal member profile "System Administrator" : OK
+
+- MISSING Assignments → perform the manual step(s) below / re-run the script
+
+    - VERIFY PSG on Guest user
+        - Query: " SELECT Id, Name from User where Name ='phocsservices Site Guest User' "
+            → Open user in new tab 
+                → Go to “Permission Set Group“
+                    → Click Edit → Add “ PHOCS Services Guest User PSG ” 
+                        **Save** 
+
+    - VERIFY phocsservices member profile
+        - All sites –> phocsservices –> open workspaces –> click on Adminstration – Click Members 
+                    –> select profiles:  " System Administrator "  
+                        **save**
+
+    - VERIFY phocsportal member profile
+        - All sites –> phocsportal –> open workspaces –> click on Administration –> Click Members 
+                    –> select profiles: " Customer community operator " , " System Administrator " 
+                        **save**
+
+
+
+### 7. [ ] EHIS-4351 - Publish Sites (will not be published until GoLive)
+
+sf community publish --name "phocsservices" --target-org gandloju.vishwantha@devops.com
+sf community publish --name "phocsportal" --target-org gandloju.vishwantha@devops.com 
 
 ### 8. [ ] EHIS-6015,5669 [List view refresh]
 
