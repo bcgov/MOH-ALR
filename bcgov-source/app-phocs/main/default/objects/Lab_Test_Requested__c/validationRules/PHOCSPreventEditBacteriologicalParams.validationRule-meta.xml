@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>PHOCSPreventEditBacteriologicalParams</fullName>
+    <active>true</active>
+    <description>Locks the Account, Lab Test Master List and Lab Test Requisition fields on PHOCSBacteriologicalParameters and PHOCSBacteriologicalTestRequested records after creation. Applies to all users except the System Administrator profile.</description>
+    <errorConditionFormula>AND(
+    NOT(ISNEW()),
+    OR(
+        RecordType.DeveloperName = &quot;PHOCSBacteriologicalParameters&quot;,
+        RecordType.DeveloperName = &quot;PHOCSBacteriologicalTestRequested&quot;
+    ),
+    OR(
+        ISCHANGED(Account__c),
+        ISCHANGED(Lab_Test_Master_List__c),
+        ISCHANGED(Lab_Test_Requisition__c)
+    ),
+    $Profile.Name &lt;&gt; &quot;System Administrator&quot;
+)</errorConditionFormula>
+    <errorMessage>The record can&apos;t be changed after it is created.</errorMessage>
+</ValidationRule>
