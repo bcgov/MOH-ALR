@@ -20,7 +20,7 @@ public with sharing class LabTestRequestedDefaultService {
 /**
 * @author: Deepak
 * @date: 15 Dec 2026
-* @description: The purpose of this method is to pick Accounts where ModifiedSamplesperMonth__c was populated from blank,
+* @description: The purpose of this method is to pick Accounts where RegulatorySamplesPerMonth__c was populated from blank,
 *               or BacteriologicalTestingLab__c was changed to BCCDC, and create their default lab tests.
 *               Called from AccountTrigger after update.
 * @Modification Log: [Date] - [Change Reference] - [Changed By] - [Description]
@@ -33,7 +33,7 @@ public with sharing class LabTestRequestedDefaultService {
                 continue;
             }
             Account oldAcc = oldMap.get(acc.Id);
-            Boolean samplesPopulated = acc.ModifiedSamplesperMonth__c != null && oldAcc.ModifiedSamplesperMonth__c == null;
+            Boolean samplesPopulated = acc.RegulatorySamplesPerMonth__c != null && oldAcc.RegulatorySamplesPerMonth__c == null;
             Boolean labChangedToBccdc = acc.BacteriologicalTestingLab__c == LAB_BCCDC && oldAcc.BacteriologicalTestingLab__c != LAB_BCCDC;
 
             if (samplesPopulated || labChangedToBccdc) {
@@ -53,7 +53,7 @@ public with sharing class LabTestRequestedDefaultService {
 *               Eligible facility:
 *               - Record type DrinkingWaterSystem or DrinkingWaterSourceIntake
 *               - BacteriologicalTestingLab__c = BCCDC
-*               - DrinkingWaterSystem only: ModifiedSamplesperMonth__c not blank
+*               - DrinkingWaterSystem only: RegulatorySamplesPerMonth__c not blank
 *               - At least one active PHOCSSamplingSite Location with ParentAccount__c = the facility
 *               A default test is created only when the facility has no PHOCSBacteriologicalParameters record for it yet.
 * @Modification Log: [Date] - [Change Reference] - [Changed By] - [Description]
@@ -63,8 +63,8 @@ public with sharing class LabTestRequestedDefaultService {
             Set<Id> facilityRecordTypeIds = new Set<Id>{ recordTypeDrinkingWaterSystem, recordTypeDrinkingWaterSourceIntake };
             Set<Id> eligibleAccountIds = new Set<Id>();
 
-            for (Account acc : [SELECT Id, RecordTypeId, ModifiedSamplesperMonth__c FROM Account WHERE Id IN :accountIds AND RecordTypeId IN :facilityRecordTypeIds AND BacteriologicalTestingLab__c = :LAB_BCCDC AND Id IN (SELECT ParentAccount__c FROM Location WHERE RecordTypeId = :recordTypePHOCSSamplingSite AND SiteStatus__c = :SITE_STATUS_ACTIVE)]) {
-                if (acc.RecordTypeId == recordTypeDrinkingWaterSourceIntake || acc.ModifiedSamplesperMonth__c != null) {
+            for (Account acc : [SELECT Id, RecordTypeId, RegulatorySamplesPerMonth__c FROM Account WHERE Id IN :accountIds AND RecordTypeId IN :facilityRecordTypeIds AND BacteriologicalTestingLab__c = :LAB_BCCDC AND Id IN (SELECT ParentAccount__c FROM Location WHERE RecordTypeId = :recordTypePHOCSSamplingSite AND SiteStatus__c = :SITE_STATUS_ACTIVE)]) {
+                if (acc.RecordTypeId == recordTypeDrinkingWaterSourceIntake || acc.RegulatorySamplesPerMonth__c != null) {
                     eligibleAccountIds.add(acc.Id);
                 }
             }

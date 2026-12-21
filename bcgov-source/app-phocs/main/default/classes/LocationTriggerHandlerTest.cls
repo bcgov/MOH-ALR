@@ -24,8 +24,8 @@ public class LocationTriggerHandlerTest {
         Id dwsRecordTypeId = LabTestRequestedDefaultService.recordTypeDrinkingWaterSystem;
 
         insert new List<Account>{
-            new Account(Name = FACILITY_ONE, RecordTypeId = dwsRecordTypeId, HealthAuthority__c = HA_FRASER, ModifiedSamplesperMonth__c = 4, BacteriologicalTestingLab__c = LabTestRequestedDefaultService.LAB_BCCDC),
-            new Account(Name = FACILITY_TWO, RecordTypeId = dwsRecordTypeId, HealthAuthority__c = HA_FRASER, ModifiedSamplesperMonth__c = 4, BacteriologicalTestingLab__c = LabTestRequestedDefaultService.LAB_BCCDC)
+            new Account(Name = FACILITY_ONE, RecordTypeId = dwsRecordTypeId, HealthAuthority__c = HA_FRASER, PopulationServedper24hrs__c = 4000, BacteriologicalTestingLab__c = LabTestRequestedDefaultService.LAB_BCCDC),
+            new Account(Name = FACILITY_TWO, RecordTypeId = dwsRecordTypeId, HealthAuthority__c = HA_FRASER, PopulationServedper24hrs__c = 4000, BacteriologicalTestingLab__c = LabTestRequestedDefaultService.LAB_BCCDC)
         };
 
         List<LabTestMasterList__c> masters = new List<LabTestMasterList__c>();

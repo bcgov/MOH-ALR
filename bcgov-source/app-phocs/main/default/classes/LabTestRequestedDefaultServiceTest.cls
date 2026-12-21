@@ -29,9 +29,9 @@ public class LabTestRequestedDefaultServiceTest {
         Id sourceIntakeRecordTypeId = LabTestRequestedDefaultService.recordTypeDrinkingWaterSourceIntake;
 
         insert new List<Account>{
-            new Account(Name = DWS_READY, RecordTypeId = dwsRecordTypeId, HealthAuthority__c = HA_FRASER, ModifiedSamplesperMonth__c = 4, BacteriologicalTestingLab__c = LabTestRequestedDefaultService.LAB_BCCDC),
+            new Account(Name = DWS_READY, RecordTypeId = dwsRecordTypeId, HealthAuthority__c = HA_FRASER, PopulationServedper24hrs__c = 4000, BacteriologicalTestingLab__c = LabTestRequestedDefaultService.LAB_BCCDC),
             new Account(Name = SOURCE_INTAKE_READY, RecordTypeId = sourceIntakeRecordTypeId, HealthAuthority__c = HA_FRASER, BacteriologicalTestingLab__c = LabTestRequestedDefaultService.LAB_BCCDC),
-            new Account(Name = DWS_NO_LAB, RecordTypeId = dwsRecordTypeId, HealthAuthority__c = HA_FRASER, ModifiedSamplesperMonth__c = 4),
+            new Account(Name = DWS_NO_LAB, RecordTypeId = dwsRecordTypeId, HealthAuthority__c = HA_FRASER, PopulationServedper24hrs__c = 4000),
             new Account(Name = DWS_NO_SAMPLES, RecordTypeId = dwsRecordTypeId, HealthAuthority__c = HA_FRASER, BacteriologicalTestingLab__c = LabTestRequestedDefaultService.LAB_BCCDC)
         };
 
@@ -137,7 +137,7 @@ public class LabTestRequestedDefaultServiceTest {
 /**
 * @author: Deepak
 * @date: 15 Dec 2026
-* @description: A DWS with an active site and BCCDC gets defaults once ModifiedSamplesperMonth__c is populated from blank.
+* @description: A DWS with an active site and BCCDC gets defaults once RegulatorySamplesPerMonth__c is populated from blank.
 * @Modification Log: [Date] - [Change Reference] - [Changed By] - [Description]
 */
     @IsTest
@@ -147,7 +147,7 @@ public class LabTestRequestedDefaultServiceTest {
         Assert.areEqual(0, countDefaultTests(accountId), 'No samples per month on a DWS: no defaults.');
 
         Test.startTest();
-        update new Account(Id = accountId, ModifiedSamplesperMonth__c = 4);
+        update new Account(Id = accountId, PopulationServedper24hrs__c = 4000);
         Test.stopTest();
 
         Assert.areEqual(2, countDefaultTests(accountId), 'Defaults should be created when samples per month is populated.');
