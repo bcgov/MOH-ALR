@@ -4,6 +4,20 @@
     <deleteConstraint>Restrict</deleteConstraint>
     <description>EHIS-6201</description>
     <label>Sampling Configuration</label>
+    <lookupFilter>
+        <active>true</active>
+        <filterItems>
+            <field>SamplingConfiguration__c.RecordTypeId</field>
+            <operation>equals</operation>
+            <value>PHOCS Bacteriological Sampling Configuration</value>
+        </filterItems>
+        <filterItems>
+            <field>SamplingConfiguration__c.SampleSite__c</field>
+            <operation>equals</operation>
+            <valueField>$Source.SamplingSite__c</valueField>
+        </filterItems>
+        <isOptional>false</isOptional>
+    </lookupFilter>
     <referenceTo>SamplingConfiguration__c</referenceTo>
     <relationshipLabel>Lab Test Requisitions</relationshipLabel>
     <relationshipName>Lab_Test_Requisitions</relationshipName>
