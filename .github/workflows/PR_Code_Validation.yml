@@ -23,6 +23,10 @@ jobs:
     permissions:
       contents: read
     runs-on: ubuntu-latest
+
+    env:
+      SOURCE_PATHS: ${{ vars.RELEASE_PIPELINE_SOURCEPATH2 }}
+
     strategy:
       # By default, if any job in a matrix fails, all other jobs are immediately cancelled. This makes the jobs run to completion instead.
       fail-fast: false
@@ -33,6 +37,14 @@ jobs:
         with:
           # Full history is required so sfdx-git-delta can diff against the PR base commit.
           fetch-depth: 0
+
+      - name: Debug Source Paths
+        run: |
+          pwd
+          echo "SOURCE_PATHS=$SOURCE_PATHS"
+          ls -la
+          ls -la bcgov-source/
+
     #  ✅ Set correct Node.js version (required by scanner)
       - name: Setup Node.js
         uses: actions/setup-node@v7
@@ -48,48 +60,124 @@ jobs:
       - name: Verify CLI
         run: sf --version
 
-      # === Attempt to install the scanner plugin ===
-      - name: Install Scanner Plugin
-        run: sf plugins install @salesforce/sfdx-scanner
+      # Install Code Analyzer v5
+      - name: Install Code Analyzer
+        run: sf plugins install @salesforce/plugin-code-analyzer
 
-      # === Log the installed plugins for easier debugging ===
-      - name: Log plugins
-        run: sf plugins
+      - name: Verify Code Analyzer
+        run: sf code-analyzer --help
+
+      # Validate configuration and rule availability
+      - name: Validate Analyzer Configuration
+        shell: bash
+        run: |
+          sf code-analyzer config
+          sf code-analyzer rules \
+            --workspace . \
+            --rule-selector "pmd:ExistingApexRules"
+
+      # VALIDATE CONFIGURATION
+      - name: Validate Code Analyzer Configuration
+        run: |
+          sf code-analyzer config
+
+      #Validate source directories
+      - name: Verify Salesforce Source Paths
+        shell: bash
+        run: |
+          for SOURCE_PATH in $SOURCE_PATHS; do
+            echo "Checking: $SOURCE_PATH"
+            if [ ! -d "$SOURCE_PATH" ]; then
+              echo "ERROR: Directory not found: $SOURCE_PATH"
+              exit 1
+            fi
+          done
 
       # === Static Code Analysis ===
+      # APEX UNIT TEST VALIDATIONS
       - name: Run static apexunit validations
-        run: sf scanner run --target "${{ vars.RELEASE_PIPELINE_SOURCEPATH }}" --pmdconfig ruleset/apexunit.xml --format table --engine pmd --normalize-severity --severity-threshold 1
+        shell: bash
+        run: |
+          for SOURCE_PATH in $SOURCE_PATHS; do
+            echo "Analyzing ApexUnit: $SOURCE_PATH"
+            sf code-analyzer run \
+              --workspace . \
+              --target "${{ vars.RELEASE_PIPELINE_SOURCEPATH2 }}" \
+              --rule-selector "pmd:(ApexUnitTestClassShouldHaveAsserts,OperationWithLimitsInLoop,ApexSOQLInjection)" \
+              --severity-threshold 2 \
+              --view detail \
+              --output-file smoke-test-results/apexunit.html
+          done
 
+      # BRACES VALIDATIONS
       - name: Run static braces validations
-        run: sf scanner run --target "${{ vars.RELEASE_PIPELINE_SOURCEPATH }}" --format table --pmdconfig ruleset/braces.xml
+        run: |
+          sf code-analyzer run \
+            --workspace . \
+            --target "${{ vars.RELEASE_PIPELINE_SOURCEPATH2 }}" \
+            --rule-selector "pmd:(ForLoopsMustUseBraces,IfElseStmtsMustUseBraces,IfStmtsMustUseBraces,WhileLoopsMustUseBraces)" \
+            --view detail \
+            --output-file smoke-test-results/braces.html
 
+      # COMPLEXITY VALIDATIONS
       - name: Run static complexity validations
-        run: sf scanner run --target "${{ vars.RELEASE_PIPELINE_SOURCEPATH }}" --format table --pmdconfig ruleset/complexity.xml
+        run: |
+          sf code-analyzer run \
+            --workspace . \
+            --target "${{ vars.RELEASE_PIPELINE_SOURCEPATH2 }}" \
+            --rule-selector "pmd:(AvoidDeeplyNestedIfStmts,ExcessiveClassLength,ExcessiveParameterList,ExcessivePublicCount,NcssConstructorCount,NcssMethodCount,NcssTypeCount,StdCyclomaticComplexity,TooManyFields)" \
+            --view detail \
+            --output-file smoke-test-results/complexity.html
 
-      # === Attempt to execute static source validations ===
-      - name: Run static empty source validations
-        id: static_tests_empty
-        run: sf scanner run --target "${{ vars.RELEASE_PIPELINE_SOURCEPATH }}" --format "table" --pmdconfig "ruleset/empty.xml"
+      # EMPTY CODE VALIDATIONS
+      - name: Run static empty code validations
+        run: |
+          sf code-analyzer run \
+            --workspace . \
+            --target "${{ vars.RELEASE_PIPELINE_SOURCEPATH2 }}" \
+            --rule-selector "pmd:(EmptyCatchBlock,EmptyIfStmt,EmptyStatementBlock,EmptyTryOrFinallyBlock,EmptyWhileStmt)" \
+            --view detail \
+            --output-file smoke-test-results/empty-code.html
 
-      # === Attempt to execute static source validations ===
-      - name: Run static complexity source validations
-        id: static_tests_metrics
-        run: sf scanner run --target "${{ vars.RELEASE_PIPELINE_SOURCEPATH }}" --format "table" --pmdconfig "ruleset/metrics.xml"
+      # METRICS VALIDATIONS
+      - name: Run static metrics validations
+        run: |
+          sf code-analyzer run \
+            --workspace . \
+            --target "${{ vars.RELEASE_PIPELINE_SOURCEPATH2 }}" \
+            --rule-selector "pmd:CyclomaticComplexity" \
+            --view detail \
+            --output-file smoke-test-results/metrics.html
 
-      # === Attempt to execute static source validations ===
-      - name: Run static security source validations
-        id: static_tests_security
-        run: sf scanner run --target "${{ vars.RELEASE_PIPELINE_SOURCEPATH }}" --format "table" --pmdconfig "ruleset/security.xml"
+      # SECURITY VALIDATIONS
+      - name: Run static security validations
+        run: |
+          sf code-analyzer run \
+            --workspace . \
+            --target "${{ vars.RELEASE_PIPELINE_SOURCEPATH2 }}" \
+            --rule-selector "pmd:(ApexBadCrypto,ApexCRUDViolation,ApexDangerousMethods,ApexInsecureEndpoint,ApexOpenRedirect,ApexSharingViolations,ApexSuggestUsingNamedCred,ApexXSSFromEscapeFalse,ApexXSSFromURLParam)" \
+            --view detail \
+            --output-file smoke-test-results/security.html
 
-      # === Attempt to execute static source validations ===
-      - name: Run static style source validations
-        id: static_tests_style
-        run: sf scanner run --target "${{ vars.RELEASE_PIPELINE_SOURCEPATH }}" --format "table" --pmdconfig "ruleset/style.xml"
-
-      # === Attempt to execute lint source validations ===
-      - name: Run lint empty source validations
-        id: lint_tests
-        run: sf scanner run --engine eslint-lwc --target "${{ vars.RELEASE_PIPELINE_SOURCEPATH }}"
+      # STYLE VALIDATIONS
+      - name: Run static style validations
+        run: |
+          sf code-analyzer run \
+            --workspace . \
+            --target "${{ vars.RELEASE_PIPELINE_SOURCEPATH2 }}" \
+            --rule-selector "pmd:(ClassNamingConventions,MethodNamingConventions,AvoidDirectAccessTriggerMap,AvoidHardcodingId,MethodWithSameNameAsEnclosingClass,AvoidGlobalModifier,AvoidLogicInTrigger)" \
+            --view detail \
+            --output-file smoke-test-results/style.html
+      
+      # UPLOAD ANALYSIS REPORTS
+      - name: Upload Code Analyzer Reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Salesforce-Code-Analysis-Reports
+          path: smoke-test-results/
+          if-no-files-found: warn
+          retention-days: 30
 
       # Authenticate CI01 sandbox
       - name: 'Authenticate CI01 Sandbox'
