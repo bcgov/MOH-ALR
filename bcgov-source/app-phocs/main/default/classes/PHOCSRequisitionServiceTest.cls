@@ -47,7 +47,7 @@ public class PHOCSRequisitionServiceTest{
             Site_Descriptor__c = 'Hall Fountain',
             Site_Number__c = '1234567',
             Site_Treatment__c = 'Post-treatment',
-            SpecimenSource__c = 'Well'
+            SpecimenSource__c = 'Groundwater'
         );        
         insert requisition;        
         
