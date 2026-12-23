@@ -35,6 +35,28 @@
             <label>Sampler Not Available</label>
         </rules>
     </decisions>
+    <decisions>
+        <name>Decision_2</name>
+        <label>Record type check</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnectorLabel>Default Outcome</defaultConnectorLabel>
+        <rules>
+            <name>Water_lab_record_type</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.RecordType.DeveloperName</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>PHOCSWaterLabTestRequisition</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>GetSampler</targetReference>
+            </connector>
+            <label>Water lab record type</label>
+        </rules>
+    </decisions>
     <environments>Default</environments>
     <interviewLabel>Validate Sampler On Lab Test Requisiton {!$Flow.CurrentDateTime}</interviewLabel>
     <label>Validate Sampler On Lab Test Requisiton</label>
@@ -96,7 +118,7 @@
         <locationX>0</locationX>
         <locationY>0</locationY>
         <connector>
-            <targetReference>GetSampler</targetReference>
+            <targetReference>Decision_2</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
         <filters>
