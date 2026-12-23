@@ -7,7 +7,7 @@ public without sharing class MCMS_SMS_Email_CommunicationRecord
 * @Description: createCommunicationRecord is used create new instance of the communication record 
 * @Revision(s): [Date] - [User Stroy] - [Developer] - [Description]
 ***************************************************************************************************************/
-    public static MCMS_Communication__c createCommunicationRecord(PCR_SendMailHelper.RecipientsByMergeFields rMrgFlds, String fromAddress){
+   /* public static MCMS_Communication__c createCommunicationRecord(PCR_SendMailHelper.RecipientsByMergeFields rMrgFlds, String fromAddress){
         MCMS_Communication__c commObj = new MCMS_Communication__c();
         try{
             commObj.Parent_Id__c = rMrgFlds.recId; // DHSOPR-8028
@@ -32,14 +32,14 @@ public without sharing class MCMS_SMS_Email_CommunicationRecord
         }
         return commObj;
     }
-    
+    */
     /**************************************************************************************************************
 * @Author:      Accenture
 * @Date:        13-02-2024
 * @Description: updateCommunicationMCMSId is used update MCMSId of the communication record
 * @Revision(s): [Date] - [User Stroy] - [Developer] - [Description]
 ***************************************************************************************************************/
-    public static MCMS_Communication__c updateCommunicationMCMSId(String response, Id commId)
+  /*  public static MCMS_Communication__c updateCommunicationMCMSId(String response, Id commId)
     {
         String mcmsId;
         try{
@@ -50,7 +50,7 @@ public without sharing class MCMS_SMS_Email_CommunicationRecord
         }
         return new MCMS_Communication__c(Id=commId,MCMSId__c=mcmsId);
     }
-    
+    */
 /**************************************************************************************************************
 * @Author:      Accenture
 * @Date:        13-02-2024
