@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>68.0</apiVersion>
+    <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
+    <description>EHIS-6227 - Flow to populate water supplier and sampler ids to Account, this will be used in requisition</description>
+    <environments>Default</environments>
+    <formulas>
+        <name>WaterSamplerFormula</name>
+        <dataType>String</dataType>
+        <expression>IF(
+    AND(
+        INCLUDES({!$Record.Roles}, &quot;Sampler&quot;),
+        ISBLANK({!Get_Account.SamplerText__c})
+    ),
+    {!$Record.ContactId},
+    {!Get_Account.SamplerText__c}
+)</expression>
+    </formulas>
+    <formulas>
+        <name>WaterSupplierFormula</name>
+        <dataType>String</dataType>
+        <expression>IF(
+    AND(
+        INCLUDES({!$Record.Roles}, &quot;Owner&quot;),
+        OR(
+            ISBLANK({!Get_Account.WaterSupplierText__c}),
+            {!$Record.PrimaryContact__c}
+        )
+    ),
+    {!$Record.ContactId},
+    {!Get_Account.WaterSupplierText__c}
+)</expression>
+    </formulas>
+    <interviewLabel>Populate {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Populate Sampler and Supplier to Account</label>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>OriginBuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <recordLookups>
+        <name>Get_Account</name>
+        <label>Get Account</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Update_Account</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>$Record.AccountId</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Account</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordUpdates>
+        <name>Update_Account</name>
+        <label>Update Account</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>$Record.AccountId</elementReference>
+            </value>
+        </filters>
+        <inputAssignments>
+            <field>SamplerText__c</field>
+            <value>
+                <elementReference>WaterSamplerFormula</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>WaterSupplierText__c</field>
+            <value>
+                <elementReference>WaterSupplierFormula</elementReference>
+            </value>
+        </inputAssignments>
+        <object>Account</object>
+    </recordUpdates>
+    <start>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Get_Account</targetReference>
+        </connector>
+        <filterFormula>{!$Record.IsActive}=true</filterFormula>
+        <object>AccountContactRelation</object>
+        <recordTriggerType>CreateAndUpdate</recordTriggerType>
+        <triggerType>RecordAfterSave</triggerType>
+    </start>
+    <status>Active</status>
+</Flow>
