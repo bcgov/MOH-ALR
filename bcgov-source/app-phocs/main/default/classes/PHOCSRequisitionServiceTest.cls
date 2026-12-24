@@ -42,6 +42,7 @@ public class PHOCSRequisitionServiceTest{
             CollectionDateTime__c = System.now(),
             SampleReason__c = 'Audit',
             SamplerName__c = 'John',
+            Sampler__c = supplier.Id,
             HealthAuthority__c = 'Interior',            
             DWOEHOName__c = 'John Smith',
             Site_Descriptor__c = 'Hall Fountain',

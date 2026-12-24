@@ -273,6 +273,16 @@
                 <identifier>RecordTestCategory_cField2</identifier>
             </fieldInstance>
         </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.SystemType__c</fieldItem>
+                <identifier>RecordSystemType_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
         <name>Facet-0c6298ff-5597-4a29-aa2a-43f2f93905c0</name>
         <type>Facet</type>
     </flexiPageRegions>
@@ -476,6 +486,13 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.SamplerSameasDWOEHO__c</fieldItem>
                 <identifier>RecordSamplerSameasDWOEHO_cField</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!Record.SampleReason__c}</leftValue>
+                        <operator>NE</operator>
+                        <rightValue>Monitoring</rightValue>
+                    </criteria>
+                </visibilityRule>
             </fieldInstance>
         </itemInstances>
         <name>Facet-2a0e8d92-4ecb-4856-b6b1-df826ac165d8</name>
@@ -596,7 +613,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>none</value>
+                    <value>readonly</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.Accession_Comments__c</fieldItem>
                 <identifier>RecordAccession_Comments_cField</identifier>
@@ -638,16 +655,6 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.CreatedById</fieldItem>
                 <identifier>RecordCreatedByIdField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.SystemType__c</fieldItem>
-                <identifier>RecordSystemType_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-ee14d482-6164-4bbe-a696-979840e8ffde</name>
