@@ -21,11 +21,56 @@ public class LabResultsRelatedListControllerTest {
 */
     @testSetup
     static void setupData() {
+
+        // Get Account Record Type
+        Id accountRecordTypeId =
+        Schema.SObjectType.Account
+        .getRecordTypeInfosByDeveloperName()
+        .get('Facility')
+        .getRecordTypeId();
+
+        // Get Case Record Type
+        Id caseRecordTypeId =
+        Schema.SObjectType.Case
+        .getRecordTypeInfosByDeveloperName()
+        .get('PHOCSComplaint')
+        .getRecordTypeId();
+
+        // Get Requisition Record Type
+        Id requisitionRecordTypeId =
+        Schema.SObjectType.LabTestRequisition__c
+        .getRecordTypeInfosByDeveloperName()
+        .get('PHOCSWaterLabTestRequisition')
+        .getRecordTypeId();
+
+        // Create Account
+        Account acc = new Account(
+        Name = 'Test Facility',
+        RecordTypeId = accountRecordTypeId
+);
+insert acc;
+
         List<Case> cases = new List<Case>{
-            new Case(Subject = CASE_WITH_RESULTS),
-            new Case(Subject = CASE_WITHOUT_REQUISITION),
-            new Case(Subject = CASE_WITHOUT_TESTS),
-            new Case(Subject = OTHER_CASE)
+            new Case(
+        Subject = CASE_WITH_RESULTS,
+        AccountId = acc.Id,
+        RecordTypeId = caseRecordTypeId
+    ),
+           new Case(
+        Subject = CASE_WITHOUT_REQUISITION,
+        AccountId = acc.Id,
+        RecordTypeId = caseRecordTypeId
+    ),
+           new Case(
+        Subject = CASE_WITHOUT_TESTS,
+        AccountId = acc.Id,
+        RecordTypeId = caseRecordTypeId
+    ),
+           new Case(
+        Subject = OTHER_CASE,
+        AccountId = acc.Id,
+        RecordTypeId = caseRecordTypeId
+    )
         };
         insert cases;
 
@@ -33,13 +78,30 @@ public class LabResultsRelatedListControllerTest {
         Id caseWithoutTestsId = getCaseId(CASE_WITHOUT_TESTS);
         Id otherCaseId = getCaseId(OTHER_CASE);
 
-        List<LabTestRequisition__c> requisitions = new List<LabTestRequisition__c>{
-            new LabTestRequisition__c(Case__c = caseWithResultsId),
-            new LabTestRequisition__c(Case__c = caseWithResultsId),
-            new LabTestRequisition__c(Case__c = caseWithoutTestsId),
-            new LabTestRequisition__c(Case__c = otherCaseId)
-        };
-        insert requisitions;
+        List<LabTestRequisition__c> requisitions =
+        new List<LabTestRequisition__c>{
+        new LabTestRequisition__c(
+            Case__c = caseWithResultsId,
+            RecordTypeId = requisitionRecordTypeId,
+            FacilityName__c = acc.Id
+        ),
+        new LabTestRequisition__c(
+            Case__c = caseWithResultsId,
+            RecordTypeId = requisitionRecordTypeId,
+            FacilityName__c = acc.Id
+        ),
+        new LabTestRequisition__c(
+            Case__c = caseWithoutTestsId,
+            RecordTypeId = requisitionRecordTypeId,
+            FacilityName__c = acc.Id
+        ),
+        new LabTestRequisition__c(
+            Case__c = otherCaseId,
+            RecordTypeId = requisitionRecordTypeId,
+            FacilityName__c = acc.Id
+        )
+    };
+insert requisitions;
 
         // Two requisitions of the same Case, so results from both must be returned together.
         List<LabTestRequisition__c> caseRequisitions = [SELECT Id FROM LabTestRequisition__c WHERE Case__c = :caseWithResultsId ORDER BY CreatedDate, Id];
