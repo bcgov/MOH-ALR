@@ -1,0 +1,40 @@
+<template>
+        <div class="lab-result-container">
+        <!-- Header (matches related list style) -->
+            <header class="lab-result-header">
+            <div class="slds-media slds-media_center slds-has-flexi-truncate">
+                <div class="slds-media__figure">
+                    <lightning-icon icon-name="standard:report" size="small"></lightning-icon>
+                </div>
+                <div class="slds-media__body">
+                    <h2 class="slds-card__header-title">
+                        <span>{cardTitle}</span>
+                    </h2>
+                </div>
+            </div>
+        </header>
+
+        <!-- Body -->
+            <div class="lab-result-body">
+            <template lwc:if={isLoading}>
+                <div class="slds-is-relative slds-p-vertical_large">
+                    <lightning-spinner alternative-text="Loading lab results" size="small"></lightning-spinner>
+                </div>
+            </template>
+            <template lwc:elseif={errorMessage}>
+                <div class="slds-text-color_error slds-p-vertical_small" role="alert">{errorMessage}</div>
+            </template>
+            <template lwc:elseif={hasRecords}>
+                <lightning-datatable
+                    key-field="id"
+                    data={results}
+                    columns={columns}
+                    hide-checkbox-column>
+                </lightning-datatable>
+            </template>
+            <template lwc:else>
+                <div class="slds-text-color_weak slds-p-vertical_small">No records to display</div>
+            </template>
+        </div>
+    </div>
+</template>
