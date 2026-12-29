@@ -2,6 +2,13 @@
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
     <apiVersion>63.0</apiVersion>
     <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
+    <constants>
+        <name>DairyworkersLicense</name>
+        <dataType>String</dataType>
+        <value>
+            <stringValue>BCCDC Dairy Worker Licence</stringValue>
+        </value>
+    </constants>
     <customProperties>
         <name>ScreenProgressIndicator</name>
         <value>
@@ -11,8 +18,8 @@
     <decisions>
         <name>All_Fees_Paid</name>
         <label>All Fees Paid?</label>
-        <locationX>314</locationX>
-        <locationY>242</locationY>
+        <locationX>584</locationX>
+        <locationY>290</locationY>
         <defaultConnector>
             <targetReference>Get_Current_BL</targetReference>
         </defaultConnector>
@@ -36,8 +43,8 @@
     <decisions>
         <name>Has_active_Bla</name>
         <label>Has active Bla</label>
-        <locationX>578</locationX>
-        <locationY>458</locationY>
+        <locationX>859</locationX>
+        <locationY>506</locationY>
         <defaultConnector>
             <targetReference>IssuePermit</targetReference>
         </defaultConnector>
@@ -75,8 +82,8 @@
     <decisions>
         <name>Has_Active_Current_BL</name>
         <label>Has Active Current BL</label>
-        <locationX>842</locationX>
-        <locationY>674</locationY>
+        <locationX>1145</locationX>
+        <locationY>722</locationY>
         <defaultConnector>
             <targetReference>GetPermitRecordTypeId</targetReference>
         </defaultConnector>
@@ -109,6 +116,31 @@
                 <targetReference>Inactivate_Old_BL</targetReference>
             </connector>
             <label>Current BL Active</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <name>IsDairyWorker</name>
+        <label>IsDairyWorker</label>
+        <locationX>1754</locationX>
+        <locationY>990</locationY>
+        <defaultConnector>
+            <targetReference>Inactivate_Facility_BLs</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Default Outcome</defaultConnectorLabel>
+        <rules>
+            <name>isDairyWorkerLicence</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>recordId.LicenseType.Name</leftValueReference>
+                <operator>Contains</operator>
+                <rightValue>
+                    <elementReference>DairyworkersLicense</elementReference>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>CreateBusinessLicenseRecord</targetReference>
+            </connector>
+            <label>isDairyWorkerLicence</label>
         </rules>
     </decisions>
     <description>BCMOHAD-33317 - Unable to generate additional dairy work licenses
@@ -162,7 +194,7 @@ BCMOHAD-33332 - Issuing a new Dairy Worker License incorrectly inactivates exist
     <processMetadataValues>
         <name>CanvasMode</name>
         <value>
-            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+            <stringValue>FREE_FORM_CANVAS</stringValue>
         </value>
     </processMetadataValues>
     <processMetadataValues>
@@ -175,8 +207,8 @@ BCMOHAD-33332 - Issuing a new Dairy Worker License incorrectly inactivates exist
     <recordCreates>
         <name>CreateBusinessLicenseRecord</name>
         <label>Create  Business License Record</label>
-        <locationX>1106</locationX>
-        <locationY>998</locationY>
+        <locationX>1477</locationX>
+        <locationY>1172</locationY>
         <connector>
             <targetReference>UpdateBLA</targetReference>
         </connector>
@@ -243,8 +275,8 @@ BCMOHAD-33332 - Issuing a new Dairy Worker License incorrectly inactivates exist
     <recordLookups>
         <name>Check_for_unpaid_fees</name>
         <label>Check for unpaid fees</label>
-        <locationX>314</locationX>
-        <locationY>134</locationY>
+        <locationX>584</locationX>
+        <locationY>182</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>All_Fees_Paid</targetReference>
@@ -278,14 +310,13 @@ BCMOHAD-33332 - Issuing a new Dairy Worker License incorrectly inactivates exist
     <recordLookups>
         <name>Get_Current_BL</name>
         <label>Get Current BL</label>
-        <locationX>578</locationX>
-        <locationY>350</locationY>
+        <locationX>859</locationX>
+        <locationY>398</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Has_active_Bla</targetReference>
         </connector>
         <faultConnector>
-            <isGoTo>true</isGoTo>
             <targetReference>Error</targetReference>
         </faultConnector>
         <filterLogic>and</filterLogic>
@@ -303,11 +334,11 @@ BCMOHAD-33332 - Issuing a new Dairy Worker License incorrectly inactivates exist
     <recordLookups>
         <name>GetPermitRecordTypeId</name>
         <label>Get Permit RecordType Id</label>
-        <locationX>1106</locationX>
-        <locationY>782</locationY>
+        <locationX>1453</locationX>
+        <locationY>830</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
-            <targetReference>Inactivate_Facility_BLs</targetReference>
+            <targetReference>IsDairyWorker</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
         <filters>
@@ -331,8 +362,8 @@ BCMOHAD-33332 - Issuing a new Dairy Worker License incorrectly inactivates exist
     <recordUpdates>
         <name>Inactivate_Facility_BLs</name>
         <label>Inactivate Facility BLs</label>
-        <locationX>1106</locationX>
-        <locationY>890</locationY>
+        <locationX>1872</locationX>
+        <locationY>1137</locationY>
         <connector>
             <targetReference>CreateBusinessLicenseRecord</targetReference>
         </connector>
@@ -365,13 +396,6 @@ BCMOHAD-33332 - Issuing a new Dairy Worker License incorrectly inactivates exist
                 <elementReference>GetPermitRecordTypeId.Id</elementReference>
             </value>
         </filters>
-        <filters>
-            <field>isDairy__c</field>
-            <operator>EqualTo</operator>
-            <value>
-                <booleanValue>false</booleanValue>
-            </value>
-        </filters>
         <inputAssignments>
             <field>PeriodEnd</field>
             <value>
@@ -389,14 +413,12 @@ BCMOHAD-33332 - Issuing a new Dairy Worker License incorrectly inactivates exist
     <recordUpdates>
         <name>Inactivate_Old_BL</name>
         <label>Inactivate Old BL</label>
-        <locationX>578</locationX>
-        <locationY>782</locationY>
+        <locationX>837</locationX>
+        <locationY>830</locationY>
         <connector>
-            <isGoTo>true</isGoTo>
             <targetReference>GetPermitRecordTypeId</targetReference>
         </connector>
         <faultConnector>
-            <isGoTo>true</isGoTo>
             <targetReference>Error</targetReference>
         </faultConnector>
         <filterLogic>and</filterLogic>
@@ -424,10 +446,9 @@ BCMOHAD-33332 - Issuing a new Dairy Worker License incorrectly inactivates exist
     <recordUpdates>
         <name>UpdateBLA</name>
         <label>Update BLA</label>
-        <locationX>1106</locationX>
-        <locationY>1106</locationY>
+        <locationX>1453</locationX>
+        <locationY>1346</locationY>
         <faultConnector>
-            <isGoTo>true</isGoTo>
             <targetReference>Error</targetReference>
         </faultConnector>
         <filterLogic>and</filterLogic>
@@ -449,8 +470,8 @@ BCMOHAD-33332 - Issuing a new Dairy Worker License incorrectly inactivates exist
     <screens>
         <name>Error</name>
         <label>Error</label>
-        <locationX>1634</locationX>
-        <locationY>1106</locationY>
+        <locationX>1981</locationX>
+        <locationY>1346</locationY>
         <allowBack>true</allowBack>
         <allowFinish>true</allowFinish>
         <allowPause>true</allowPause>
@@ -473,8 +494,8 @@ BCMOHAD-33332 - Issuing a new Dairy Worker License incorrectly inactivates exist
     <screens>
         <name>ErrorMessageToIssueNew</name>
         <label>ErrorMessage to issue new License/permit</label>
-        <locationX>314</locationX>
-        <locationY>566</locationY>
+        <locationX>573</locationX>
+        <locationY>614</locationY>
         <allowBack>true</allowBack>
         <allowFinish>true</allowFinish>
         <allowPause>true</allowPause>
@@ -497,8 +518,8 @@ BCMOHAD-33332 - Issuing a new Dairy Worker License incorrectly inactivates exist
     <screens>
         <name>IssuePermit</name>
         <label>Issue Permit</label>
-        <locationX>842</locationX>
-        <locationY>566</locationY>
+        <locationX>1145</locationX>
+        <locationY>614</locationY>
         <allowBack>true</allowBack>
         <allowFinish>true</allowFinish>
         <allowPause>false</allowPause>
@@ -527,8 +548,8 @@ BCMOHAD-33332 - Issuing a new Dairy Worker License incorrectly inactivates exist
         <description>Fee(s) must be paid before issuing permit/licence.</description>
         <name>ShowFeeValidationError</name>
         <label>ShowFeeValidationError</label>
-        <locationX>50</locationX>
-        <locationY>350</locationY>
+        <locationX>309</locationX>
+        <locationY>398</locationY>
         <allowBack>true</allowBack>
         <allowFinish>true</allowFinish>
         <allowPause>true</allowPause>
@@ -549,8 +570,8 @@ BCMOHAD-33332 - Issuing a new Dairy Worker License incorrectly inactivates exist
         <showHeader>false</showHeader>
     </screens>
     <start>
-        <locationX>188</locationX>
-        <locationY>0</locationY>
+        <locationX>458</locationX>
+        <locationY>48</locationY>
         <connector>
             <targetReference>Check_for_unpaid_fees</targetReference>
         </connector>
