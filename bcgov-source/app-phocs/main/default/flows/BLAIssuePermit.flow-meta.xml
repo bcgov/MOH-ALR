@@ -111,11 +111,8 @@
             <label>Current BL Active</label>
         </rules>
     </decisions>
-    <description>EHIS-2615
-EHIS-4849 remove AAA, and Business License will not be issued from Recreational Water Asset
-Regulatory Transaction Fee validation added before issuing permit/Licence as part of EHIS-4594
-Cloned v9 and creted this version as part of ehis-5983
-EHIS-6173 bug fix</description>
+    <description>BCMOHAD-33317 - Unable to generate additional dairy work licenses
+BCMOHAD-33332 - Issuing a new Dairy Worker License incorrectly inactivates existing Dairy Worker Licenses under the same facility.</description>
     <environments>Default</environments>
     <formulas>
         <name>BLContactId</name>
@@ -366,6 +363,13 @@ EHIS-6173 bug fix</description>
             <operator>EqualTo</operator>
             <value>
                 <elementReference>GetPermitRecordTypeId.Id</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>isDairy__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <booleanValue>false</booleanValue>
             </value>
         </filters>
         <inputAssignments>
