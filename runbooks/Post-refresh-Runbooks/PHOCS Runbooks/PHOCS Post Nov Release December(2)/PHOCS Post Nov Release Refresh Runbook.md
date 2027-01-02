@@ -11,9 +11,30 @@
 
 Total execution time ~ > [ ] ~10m 
 
-### 1. [ ] Create Deployment User assigned with below Permissions (~5m)
+### 0. [ ] Script for Steps 1 & 2 – Create Deployment User + data loading users and assign access (~5m)
+
+***Details, settings and output messages: scripts/apex/README.md***
+
+Run Commands (as your OWN user in the sandbox) : [Replace Username]
+
+    Deploy Developer role:
+
+    " sf project deploy start --source-dir "bcgov-source\core\main\default\roles\Developer.role-meta.xml" --target-org <your sandbox username> "
+
+    Set EMAIL = '<your email>' in "scripts/apex/PostRefresh-1-AssignUserAccess.apex", then run:
+
+    " sf apex run --file "scripts/apex/PostRefresh-1-AssignUserAccess.apex" --target-org <your sandbox username> | Select-String "POST-REFRESH" "
+
+    Expected: every "VERIFY ..." line ends with OK. Then log in as the Deployment User for all later steps:
+
+    " sf org login web --instance-url https://test.salesforce.com "
+
+- In case of script failure → perform the manual Steps 1 & 2 below / re-run the script
+
+### 1. [ ] Create Deployment User assigned with below Permissions & Developer role (~5m)
 
 - Profile: System Admin 
+
 [ ] Assign Permission Sets: 
                     Action Plans 
                     Document checklist 
@@ -52,6 +73,8 @@ Total execution time ~ > [ ] ~10m
                     - PHOCSDairyBusinessAdminPSG 
                     - PHOCSDairyOfficerPSG 
                     - PHOCS System Administrator PSG
+
+[ ] Assign Role to deployment user: " Developer role "
 
 ### 2. [ ] Create 2 users with "system admin profile" for loading ALR data and PHOCS data.
 
@@ -129,11 +152,6 @@ Total execution time ~ > [ ] ~10m
 - Request 'Mojataba' to forward verification emails for **ALR**
 
     ***Verify emails by clicking on the links forwaded.***
-
-### 7. [ ] Deploy role and assign it to deployment User
-
-Deploy                        : "bcgov-source\core\main\default\roles\Developer.role-meta.xml" 
-Assign Role to deployment user: " Developer role "
 
 ## 2. pre deployment steps:
 
